@@ -6,7 +6,7 @@ import random
 import pygame as pg
 
 from . import world as w
-from .story import NPCS, STASHES, VIK
+from .story import NPCS, STASHES, VIK, MERCHANTS
 from .view import WHITE, MUTED, tint
 from .view_v3 import View as StoryView, SIZE, GREEN
 
@@ -126,6 +126,11 @@ class View(StoryView):
         self.text(self.canvas, task, (30, 177), 14, WHITE)
         self.text(self.canvas, f'Районы: {len(game.visited)}/4  |  Тайники: '
                   f'{len(game.stashes)}/{len(STASHES)}', (30, 199), 12, MUTED)
+        self.panel(pg.Rect(18, 230, 290, 58))
+        self.text(self.canvas, f'H: медпакеты {game.medpacks} | Броня: '
+                  f'{"да" if game.armor else "нет"}', (30, 240), 14, WHITE)
+        self.text(self.canvas, f'Энергия: {game.energy_regen}/с | Урон: '
+                  f'{game.weapon_damage}', (30, 262), 12, MUTED)
         for pos in game.relay_targets():
             pg.draw.circle(self.canvas, w.GOLD,
                            (905 + int(pos[0] / 20), 41 + int(pos[1] / 20)), 4, 1)
@@ -156,7 +161,8 @@ class View(StoryView):
         for npc in NPCS:
             x, y = screen(npc.pos)
             pg.draw.circle(s, npc.color, (x, y), 4)
-            self.text(s, npc.name, (x, y - 15), 12, npc.color, True)
+            label = 'CR / ' + npc.name if npc in MERCHANTS else npc.name
+            self.text(s, label, (x, y - 15), 12, npc.color, True)
         for label, pos in game.targets():
             x, y = screen(pos)
             pg.draw.rect(s, w.CYAN, (x - 5, y - 5, 10, 10), 2)
@@ -171,6 +177,6 @@ class View(StoryView):
         pg.draw.circle(s, WHITE, screen(game.player.pos), 5)
         pg.draw.circle(s, WHITE, screen(game.player.pos), 10, 1)
         self.text(s, 'Белый — Рэйвен   /   Голубой — основная цель   /   '
-                  'Зелёный — Мира   /   Жёлтый — Вик', (560, 644), 14, WHITE, True)
+                  'CR — торговцы   /   Жёлтый — Вик', (560, 644), 14, WHITE, True)
         self.text(s, 'TAB или ESC — вернуться к игре', (560, 683), 16, w.CYAN, True)
         return s

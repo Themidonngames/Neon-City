@@ -278,7 +278,7 @@ class View:
         pg.draw.circle(m,WHITE,point(game.player.x/20,game.player.y/20),3)
         s.blit(m,(905,41))
         self.panel(pg.Rect(18,632,290,70))
-        self.text(s, 'MK-12  /  ИМПУЛЬСНЫЙ', (30,642), 12, MUTED)
+        self.text(s, f'MK-12  /  УРОН {game.weapon_damage}', (30,642), 12, MUTED)
         self.text(s, f'{game.ammo:02} / {game.reserve:03}', (30,661), 30, WHITE)
         if game.reload_time>0:
             self.text(s,'ПЕРЕЗАРЯДКА',(174,669),12,w.AMBER)
@@ -334,4 +334,4 @@ class View:
         for i,line in enumerate(lines):
             self.text(s,line,(560,342+i*43),18 if i<3 else 14,
                       w.CYAN if i==2 else WHITE,True)
-        self.text(s,'ALPHA 0.4  /  07.12.2026  /  SECTOR 09',(560,597),14,MUTED,True)
+        self.text(s,'ALPHA 0.5  /  08.12.2026  /  SECTOR 09',(560,597),14,MUTED,True)

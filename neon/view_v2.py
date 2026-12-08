@@ -248,7 +248,7 @@ class View(BaseView):
         if mode != 'title':
             super().menu(game, mode)
             pg.draw.rect(self.canvas, (9, 13, 24), (310, 582, 500, 35))
-            self.text(self.canvas, 'ALPHA 0.4 / FOUR DISTRICTS',
+            self.text(self.canvas, 'ALPHA 0.5 / BLACK MARKET',
                       (560, 597), 14, MUTED, True)
             return
         s = self.canvas
@@ -271,5 +271,5 @@ class View(BaseView):
                   button.center, 18, w.CYAN, True)
         self.text(s, 'WASD / ЛКМ / SHIFT / E / R',
                   (560, 536), 14, MUTED, True)
-        self.text(s, 'ALPHA 0.4  //  ЗА ПРЕДЕЛАМИ СЕКТОРА',
+        self.text(s, 'ALPHA 0.5  //  ЧЁРНЫЙ РЫНОК',
                   (560, 568), 14, w.CYAN, True)

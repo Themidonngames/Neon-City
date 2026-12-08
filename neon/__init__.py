@@ -1,3 +1,3 @@
-"""Neon City — Alpha 0.4."""
+"""Neon City — Alpha 0.5."""
 
-VERSION = "0.4.0-alpha"
+VERSION = "0.5.0-alpha"
