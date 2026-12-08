@@ -12,9 +12,9 @@ except ImportError:
 
 from neon.audio import Audio, RATE
 from neon.model import Input
-from neon.story import Game
+from neon.contracts import Game
 from neon.performance import FrameStats
-from neon.view_v4 import SIZE, View
+from neon.view_v6 import SIZE, View
 
 
 def viewport(window):
@@ -28,7 +28,7 @@ def main():
     pg.mixer.pre_init(RATE, -16, 1, 512)
     pg.init()
     window = pg.display.set_mode(SIZE, pg.RESIZABLE)
-    pg.display.set_caption('NEON CITY | Ghost Protocol | Alpha 0.5')
+    pg.display.set_caption('NEON CITY | Ghost Protocol | Alpha 0.6')
     clock = pg.time.Clock()
     audio = Audio()
     view = View()
@@ -161,7 +161,7 @@ def main():
             _, p99, peak = stats.summary()
             shake = 'ON' if view.shake_enabled else 'OFF'
             pg.display.set_caption(
-                f'NEON CITY | Alpha 0.5 | FPS: {fps:.1f} | '
+                f'NEON CITY | Alpha 0.6 | FPS: {fps:.1f} | '
                 f'P99: {p99:.1f} ms | MAX: {peak:.1f} ms | SHAKE: {shake}'
             )
             last_fps_update = now
