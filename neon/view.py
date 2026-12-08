@@ -334,4 +334,4 @@ class View:
         for i,line in enumerate(lines):
             self.text(s,line,(560,342+i*43),18 if i<3 else 14,
                       w.CYAN if i==2 else WHITE,True)
-        self.text(s,'ALPHA 0.5  /  08.12.2026  /  SECTOR 09',(560,597),14,MUTED,True)
+        self.text(s,'ALPHA 0.6  /  08.12.2026  /  SECTOR 09',(560,597),14,MUTED,True)
