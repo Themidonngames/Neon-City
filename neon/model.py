@@ -50,6 +50,7 @@ class Bullet:
     vy: float
     friendly: bool
     life: float = 1.25
+    damage: int = 30
 
 
 @dataclass
@@ -90,6 +91,9 @@ class Game:
         self.invulnerable = 0.0
         self.kills = 0
         self.credits = 0
+        self.weapon_damage = 30
+        self.armor = False
+        self.energy_regen = 24
         self.time = 0.0
         self.events = []
         self.notice = 'Найди Эхо у мотеля. Удерживай E рядом с целью.'
@@ -112,7 +116,8 @@ class Game:
         speed = 820 if friendly else 330
         dx, dy = math.cos(angle), math.sin(angle)
         self.bullets.append(Bullet(actor.x + dx*16, actor.y + dy*16,
-                                   dx*speed, dy*speed, friendly))
+                                   dx*speed, dy*speed, friendly,
+                                   damage=self.weapon_damage if friendly else 12))
         self.burst((actor.x+dx*18, actor.y+dy*18),
                    w.CYAN if friendly else w.AMBER, 4)
         self.events.append('shot' if friendly else 'enemy_shot')
@@ -137,7 +142,7 @@ class Game:
         p = self.player
         p.cooldown = max(0, p.cooldown-dt)
         self.invulnerable = max(0, self.invulnerable-dt)
-        self.energy = min(100, self.energy+24*dt)
+        self.energy = min(100, self.energy+self.energy_regen*dt)
         dx, dy = unit(controls.dx, controls.dy)
         p.angle = math.atan2(controls.aim[1]-p.y, controls.aim[0]-p.x)
         if controls.dash and self.energy >= 38 and self.dash_time <= 0:
@@ -297,7 +302,7 @@ class Game:
                     hit = next((e for e in self.enemies if e.hp > 0
                                 and w.distance(e.pos, (b.x, b.y))<19), None)
                     if hit:
-                        hit.hp -= 30
+                        hit.hp -= b.damage
                         hit.alert = 6
                         self.burst(hit.pos, w.PINK)
                         if hit.hp <= 0:
@@ -310,7 +315,7 @@ class Game:
                         break
                 elif w.distance(self.player.pos, (b.x, b.y))<15:
                     if self.invulnerable <= 0:
-                        self.player.hp = max(0, self.player.hp-12)
+                        self.player.hp = max(0, self.player.hp-(8 if self.armor else 12))
                         self.invulnerable = .35
                         self.events.append('hurt')
                         self.burst(self.player.pos, w.PINK)

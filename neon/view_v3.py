@@ -3,7 +3,7 @@
 import pygame as pg
 
 from . import world as w
-from .story import NPCS, ECHO, MIRA, CACHE, VIK
+from .story import NPCS, ECHO, MIRA, CACHE, VIK, MERCHANTS
 from .view import WHITE, MUTED
 from .view_v2 import SIZE, View as CombatView
 
@@ -56,7 +56,8 @@ class View(CombatView):
         pg.draw.circle(s, (135, 127, 145), (x, y-5), 8)
         pg.draw.line(s, npc.color, (x-6, y-6), (x+6, y-6), 2)
         if npc != ECHO or game.stage != 'contact':
-            self.text(s, npc.name, (x, y-29), 14, npc.color, True)
+            label = 'CR / ' + npc.name if npc in MERCHANTS else npc.name
+            self.text(s, label, (x, y-29), 14, npc.color, True)
         if (game.side_target() == npc.pos
                 or (game.side_stage == 'available' and npc == MIRA)
                 or (npc == VIK and game.relay_stage in ('available', 'return'))):

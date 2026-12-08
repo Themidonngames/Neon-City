@@ -28,7 +28,7 @@ def main():
     pg.mixer.pre_init(RATE, -16, 1, 512)
     pg.init()
     window = pg.display.set_mode(SIZE, pg.RESIZABLE)
-    pg.display.set_caption('NEON CITY | Ghost Protocol | Alpha 0.4')
+    pg.display.set_caption('NEON CITY | Ghost Protocol | Alpha 0.5')
     clock = pg.time.Clock()
     audio = Audio()
     view = View()
@@ -86,6 +86,10 @@ def main():
                     game.events.clear()
                     view.shake = 0.0
                     mode = 'map'
+                    continue
+                if event.key == pg.K_h and mode == 'playing':
+                    if game.use_medpack():
+                        audio.play(game.events)
                     continue
                 if event.key == pg.K_e and mode == 'playing':
                     if game.interact_story():
@@ -157,7 +161,7 @@ def main():
             _, p99, peak = stats.summary()
             shake = 'ON' if view.shake_enabled else 'OFF'
             pg.display.set_caption(
-                f'NEON CITY | Alpha 0.4 | FPS: {fps:.1f} | '
+                f'NEON CITY | Alpha 0.5 | FPS: {fps:.1f} | '
                 f'P99: {p99:.1f} ms | MAX: {peak:.1f} ms | SHAKE: {shake}'
             )
             last_fps_update = now

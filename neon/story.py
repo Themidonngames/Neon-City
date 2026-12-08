@@ -19,7 +19,11 @@ MIRA = NPC('Мира', 'УСТРОЙСТВА ПАМЯТИ', (145, 880), (102, 23
 ZERO = NPC('Зеро', 'ИНФОРМАТОР', (1100, 910), w.PINK)
 VIK = NPC('Вик', 'МЕХАНИК ДОКОВ', (235, 1760), w.GOLD)
 NYX = NPC('Никс', 'ТОРГОВЕЦ', (2700, 2180), w.GREEN)
-NPCS = (ECHO, MIRA, ZERO, VIK, NYX)
+KIRA = NPC('Кира', 'ОРУЖЕЙНИК', (700, 880), w.GOLD)
+SABLE = NPC('Сейбл', 'ПОДПОЛЬНЫЙ МЕДИК', (2600, 880), w.GREEN)
+BOLT = NPC('Болт', 'КИБЕРИМПЛАНТЫ', (750, 2180), w.VIOLET)
+MERCHANTS = (NYX, KIRA, SABLE, BOLT)
+NPCS = (ECHO, MIRA, ZERO, VIK, *MERCHANTS)
 RELAYS = ((520, 1540), (1520, 2380))
 STASHES = ((1520, 660), (3470, 220), (520, 1980), (3470, 2380))
 STASH_REWARD = 24
@@ -39,6 +43,7 @@ class Game(CombatGame):
     def __init__(self):
         super().__init__()
         self.dialogue = None
+        self.medpacks = 0
         self.side_stage = 'available'
         self.side_reward = None
         self.echo_choice = None
@@ -115,6 +120,8 @@ class Game(CombatGame):
             else:
                 self.dialogue = Dialogue(VIK, ('Связь держится. Спасибо, Рэйвен.',),
                                          (('Удачи.', 'close'),))
+        elif target in (KIRA, SABLE, BOLT):
+            self.open_shop(target)
         elif target == NYX:
             self.dialogue = Dialogue(NYX, (
                 'На чёрном рынке нет вопросов. Только цены.',
@@ -203,6 +210,8 @@ class Game(CombatGame):
             self.reserve += 36
             self.events.append('hack')
             self.notify('Мёртвый эфир: выполнено. +180 кредитов, +36 патронов.')
+        elif action.startswith('shop_'):
+            self.purchase(action)
         elif action == 'buy_ammo':
             if self.credits >= 60:
                 self.credits -= 60
@@ -221,6 +230,69 @@ class Game(CombatGame):
                 self.notify('Здоровье восстановлено.')
             else:
                 self.notify('Недостаточно кредитов.')
+        return True
+
+    def open_shop(self, merchant):
+        stock = {
+            KIRA: (('Модификация MK-12: урон 45', 'shop_weapon', 160,
+                    self.weapon_damage > 30),
+                   ('24 патрона', 'shop_ammo', 35, False)),
+            SABLE: (('Подкожная броня: урон по тебе 8', 'shop_armor', 140,
+                     self.armor),
+                    ('Переносной медпакет +40 HP', 'shop_medpack', 35, False)),
+            BOLT: (('Имплант: восстановление энергии +50%', 'shop_implant',
+                    180, self.energy_regen > 24),
+                   ('Переносной медпакет +40 HP', 'shop_medpack', 35, False)),
+        }[merchant]
+        choices = tuple((f'{label} — {"установлено" if owned else str(price) + " CR"}', action)
+                        for label, action, price, owned in stock)
+        self.dialogue = Dialogue(merchant, (
+            f'Баланс: {self.credits} CR. Покупки действуют до конца операции.',
+            f'Урон: {self.weapon_damage} | Броня: {"да" if self.armor else "нет"} | '
+            f'Медпакеты: {self.medpacks}',
+            'Клавиша H использует медпакет вне диалога.',
+        ), (*choices, ('Уйти.', 'close')))
+
+    def purchase(self, action):
+        prices = {'shop_weapon': 160, 'shop_ammo': 35, 'shop_armor': 140,
+                  'shop_medpack': 35, 'shop_implant': 180}
+        if action not in prices:
+            return False
+        owned = ((action == 'shop_weapon' and self.weapon_damage > 30)
+                 or (action == 'shop_armor' and self.armor)
+                 or (action == 'shop_implant' and self.energy_regen > 24))
+        if owned:
+            self.notify('Улучшение уже установлено.')
+            return False
+        if self.credits < prices[action]:
+            self.notify('Недостаточно кредитов.')
+            return False
+        self.credits -= prices[action]
+        if action == 'shop_weapon':
+            self.weapon_damage = 45
+        elif action == 'shop_ammo':
+            self.reserve += 24
+        elif action == 'shop_armor':
+            self.armor = True
+        elif action == 'shop_implant':
+            self.energy_regen = 36
+        elif action == 'shop_medpack':
+            self.medpacks += 1
+        self.events.append('hack')
+        self.notify('Покупка совершена.')
+        return True
+
+    def use_medpack(self):
+        if self.status != 'playing' or self.dialogue is not None:
+            return False
+        self.events = []
+        if not self.medpacks or self.player.hp >= 100:
+            self.notify('Нет медпакетов или здоровье уже полное.')
+            return False
+        self.medpacks -= 1
+        self.player.hp = min(100, self.player.hp + 40)
+        self.events.append('heal')
+        self.notify('Медпакет использован: до +40 HP.')
         return True
 
     def close_dialogue(self):
