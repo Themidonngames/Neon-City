@@ -1,0 +1,53 @@
+# Python: bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and local editor settings
+.idea/
+.vscode/
+*.iml
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.json
+
+# Build output and packaging
+build/
+dist/
+*.egg-info/
+*.spec.bak
+*.zip
+*.7z
+*.rar
+*.exe
+
+# Local saves and logs
+/saves/
+/savegames/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Generated diagnostic and test reports
+/performance_log.txt
+/test_results.txt
